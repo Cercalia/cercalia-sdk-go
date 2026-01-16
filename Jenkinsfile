@@ -33,6 +33,8 @@ pipeline {
         GO_MODULE = 'github.com/cercalia/cercalia-sdk-go'
         GO_VERSION = '1.20'
         DOCKER_IMAGE = "golang:${GO_VERSION}-alpine"
+        GOCACHE = "/tmp/go-cache"
+        GOPATH = "/tmp/go-path"
     }
 
     stages {
@@ -40,10 +42,11 @@ pipeline {
             agent {
                 docker {
                     image "${DOCKER_IMAGE}"
-                    args '-v $HOME/.cache/go-build:/root/.cache/go-build -v $HOME/go/pkg/mod:/go/pkg/mod'
+                    args '-u root'
                 }
             }
             steps {
+                sh 'mkdir -p ${GOCACHE} ${GOPATH}'
                 sh 'go version'
             }
         }
@@ -52,7 +55,7 @@ pipeline {
             agent {
                 docker {
                     image "${DOCKER_IMAGE}"
-                    args '-v $HOME/.cache/go-build:/root/.cache/go-build -v $HOME/go/pkg/mod:/go/pkg/mod'
+                    args '-u root'
                 }
             }
             steps {
@@ -65,7 +68,7 @@ pipeline {
             agent {
                 docker {
                     image "${DOCKER_IMAGE}"
-                    args '-v $HOME/.cache/go-build:/root/.cache/go-build -v $HOME/go/pkg/mod:/go/pkg/mod'
+                    args '-u root'
                 }
             }
             steps {
@@ -83,7 +86,7 @@ pipeline {
             agent {
                 docker {
                     image "${DOCKER_IMAGE}"
-                    args '-v $HOME/.cache/go-build:/root/.cache/go-build -v $HOME/go/pkg/mod:/go/pkg/mod'
+                    args '-u root'
                 }
             }
             steps {
@@ -95,7 +98,7 @@ pipeline {
             agent {
                 docker {
                     image "${DOCKER_IMAGE}"
-                    args '-v $HOME/.cache/go-build:/root/.cache/go-build -v $HOME/go/pkg/mod:/go/pkg/mod'
+                    args '-u root'
                 }
             }
             steps {
@@ -107,7 +110,7 @@ pipeline {
             agent {
                 docker {
                     image "${DOCKER_IMAGE}"
-                    args '-v $HOME/.cache/go-build:/root/.cache/go-build -v $HOME/go/pkg/mod:/go/pkg/mod'
+                    args '-u root'
                 }
             }
             steps {
@@ -119,7 +122,7 @@ pipeline {
             agent {
                 docker {
                     image "${DOCKER_IMAGE}"
-                    args '-v $HOME/.cache/go-build:/root/.cache/go-build -v $HOME/go/pkg/mod:/go/pkg/mod'
+                    args '-u root'
                 }
             }
             when {
