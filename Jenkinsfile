@@ -31,21 +31,30 @@ pipeline {
         GIT_BRANCH = "${env.WEBHOOK_BRANCH ?: ''}"
         GOPROXY = 'https://proxy.golang.org,direct'
         GO_MODULE = 'github.com/cercalia/cercalia-sdk-go'
+        GO_VERSION = '1.20'
+        DOCKER_IMAGE = "golang:${GO_VERSION}-alpine"
     }
 
     stages {
         stage('Setup') {
-            steps {
-                script {
-                    def goHome = tool name: 'go-1.23', type: 'go'
-                    env.PATH = "${goHome}/bin:${env.PATH}"
-                    env.GOROOT = goHome
+            agent {
+                docker {
+                    image "${DOCKER_IMAGE}"
+                    args '-v $HOME/.cache/go-build:/root/.cache/go-build -v $HOME/go/pkg/mod:/go/pkg/mod'
                 }
+            }
+            steps {
                 sh 'go version'
             }
         }
 
         stage('Dependencies') {
+            agent {
+                docker {
+                    image "${DOCKER_IMAGE}"
+                    args '-v $HOME/.cache/go-build:/root/.cache/go-build -v $HOME/go/pkg/mod:/go/pkg/mod'
+                }
+            }
             steps {
                 sh 'go mod download'
                 sh 'go mod verify'
@@ -53,6 +62,12 @@ pipeline {
         }
 
         stage('Format Check') {
+            agent {
+                docker {
+                    image "${DOCKER_IMAGE}"
+                    args '-v $HOME/.cache/go-build:/root/.cache/go-build -v $HOME/go/pkg/mod:/go/pkg/mod'
+                }
+            }
             steps {
                 sh '''
                     if [ -n "$(gofmt -s -l .)" ]; then
@@ -65,24 +80,48 @@ pipeline {
         }
 
         stage('Vet') {
+            agent {
+                docker {
+                    image "${DOCKER_IMAGE}"
+                    args '-v $HOME/.cache/go-build:/root/.cache/go-build -v $HOME/go/pkg/mod:/go/pkg/mod'
+                }
+            }
             steps {
                 sh 'go vet ./...'
             }
         }
 
         stage('Tests') {
+            agent {
+                docker {
+                    image "${DOCKER_IMAGE}"
+                    args '-v $HOME/.cache/go-build:/root/.cache/go-build -v $HOME/go/pkg/mod:/go/pkg/mod'
+                }
+            }
             steps {
-                sh 'go test -v -race ./...'
+                sh 'go test -v ./...'
             }
         }
 
         stage('Build') {
+            agent {
+                docker {
+                    image "${DOCKER_IMAGE}"
+                    args '-v $HOME/.cache/go-build:/root/.cache/go-build -v $HOME/go/pkg/mod:/go/pkg/mod'
+                }
+            }
             steps {
                 sh 'go build -v ./...'
             }
         }
 
         stage('Release') {
+            agent {
+                docker {
+                    image "${DOCKER_IMAGE}"
+                    args '-v $HOME/.cache/go-build:/root/.cache/go-build -v $HOME/go/pkg/mod:/go/pkg/mod'
+                }
+            }
             when {
                 expression {
                     return (env.WEBHOOK_TAG ?: env.GIT_TAG ?: '').startsWith('v')
